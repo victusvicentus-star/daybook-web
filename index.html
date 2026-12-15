@@ -118,7 +118,7 @@
       chartCount: '{n}日分を記録済み。いたわりの日とそれ以外の日にそれぞれ3日以上たまると比較が出ます。', chartOnly: '自分で記録した気分だけを使っています。', chartDoc: '主治医に見せるときの参考にどうぞ（診断ではありません）。',
       showGentle: '「いたわりの日」を表示', showChart: '気分のグラフを表示', loadingBody: '予測を読み込み中...',
       devices: 'デバイス', devicesTxt: 'キーを使ってDaybookを開いたスマホ、PC、iPhoneがここに表示されます。', thisDev: '（このデバイス）', firstUsed: '初回 {date}', lastSeen: '最終 {when}', devName: 'このデバイスの名前', devAfter: '最初の同期のあとに表示されます。',
-      kindsDev: { android: 'Android', pc: 'PC', iphone: 'iPhone', browser: 'ブラウザ' }, defNames: { 'Android phone': 'Androidスマホ', 'PC': 'PC', 'iPhone': 'iPhone', 'Browser': 'ブラウザ' },
+      kindsDev: { android: 'Android', pc: 'PC', iphone: 'iPhone', browser: 'ブラウザ' }, defNames: { 'Android phone': 'Androidスマホ', 'PC': 'PC', 'iPhone': 'iPhone', 'iPad': 'iPad', 'Browser': 'ブラウザ' },
       extraT: '予定外の出血', kinds: { spotting: '少量の出血', light: '軽い出血', heavy: '多い出血' }, extraNotePh: 'メモ（任意）', extraSave: '予定外の出血を保存', delQ: 'この記録を削除しますか？', yes: '削除する', no: 'やめる',
       startSaved: '生理開始日を保存しました', endSaved: '終了日を保存しました', recent: '最近の記録', moodWord: '気分',
       settings: '設定', lang: 'Language / 言語', syncNow: '今すぐ同期', lastSync: '最終同期：{t}', never: 'まだ同期していません', keySaved: '保存しました',
@@ -146,7 +146,7 @@
       chartCount: '{n} days logged. The comparison shows once there are 3 or more days inside and outside the gentle days.', chartOnly: 'Uses only the moods you logged yourself.', chartDoc: 'Something you can show your doctor; not a diagnosis.',
       showGentle: 'Show gentle days', showChart: 'Show the mood chart', loadingBody: 'Loading predictions...',
       devices: 'Devices', devicesTxt: 'Every phone, PC or iPhone that opens Daybook with a key shows up here.', thisDev: ' (this device)', firstUsed: 'first used {date}', lastSeen: 'last seen {when}', devName: "This device's name", devAfter: 'Shows up after the first sync.',
-      kindsDev: { android: 'Android', pc: 'PC', iphone: 'iPhone', browser: 'Browser' }, defNames: { 'Android phone': 'Android phone', 'PC': 'PC', 'iPhone': 'iPhone', 'Browser': 'Browser' },
+      kindsDev: { android: 'Android', pc: 'PC', iphone: 'iPhone', browser: 'Browser' }, defNames: { 'Android phone': 'Android phone', 'PC': 'PC', 'iPhone': 'iPhone', 'iPad': 'iPad', 'Browser': 'Browser' },
       extraT: 'Unexpected bleeding', kinds: { spotting: 'Spotting', light: 'Light bleeding', heavy: 'Heavy bleeding' }, extraNotePh: 'Optional note', extraSave: 'Save unexpected bleeding', delQ: 'Delete this entry?', yes: 'Delete', no: 'Keep',
       startSaved: 'Period start saved', endSaved: 'End date saved', recent: 'Recent', moodWord: 'Mood',
       settings: 'Settings', lang: 'Language / 言語', syncNow: 'Sync now', lastSync: 'Last synced {t}', never: 'Not synced yet', keySaved: 'Saved',
@@ -221,9 +221,20 @@
     if (!Array.isArray(d.devices)) d.devices = [];
     const x = d.devices.find(e => e.id === id);
     if (!x) { d.devices.push({ id, kind, name, firstSeen: nowMs, lastSeen: nowMs, updated: nowMs }); return true; }
-    if (!x.deleted && nowMs - (x.lastSeen || 0) < 6 * 3600 * 1000) return false;
+    const fix = x.kind !== kind;
+    if (fix) { if (!x.name || x.name === 'iPhone' || x.name === 'Browser') x.name = name; x.kind = kind; }
+    if (!fix && !x.deleted && nowMs - (x.lastSeen || 0) < 6 * 3600 * 1000) return false;
     x.deleted = false; x.lastSeen = nowMs; x.updated = nowMs;
     return true;
+  }
+  // what this page is really running on (the page itself is meant for her iPhone)
+  function detectDevice() {
+    const ua = navigator.userAgent || '';
+    const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    if (/iPhone|iPod/.test(ua)) return ['iphone', 'iPhone'];
+    if (/iPad/.test(ua) || touchMac) return ['iphone', 'iPad'];
+    if (/Android/.test(ua)) return ['android', 'Android phone'];
+    return ['browser', 'Browser'];
   }
   let D = normalize(ls.get(DKEY));
   const persist = () => ls.set(DKEY, D);
@@ -552,10 +563,10 @@
         else if (g.status !== 404) throw new Error(g.status === 401 ? T('badKey') : g.status === 0 ? T('noNet') : T('err', { c: g.status }));
         const merged = merge(D, remote || {});
         D = normalize(merged);
-        touchDevice(D, S.deviceId, 'iphone', 'iPhone', now());
+        touchDevice(D, S.deviceId, ...detectDevice(), now());
         persist();
         if (remote && canon(remote) === canon(D)) break;
-        const body = JSON.stringify({ message: 'Update data (iPhone)', content: b64enc(JSON.stringify(merge(D, {}), null, 1)), sha: sha || undefined });
+        const body = JSON.stringify({ message: 'Update data (web page)', content: b64enc(JSON.stringify(merge(D, {}), null, 1)), sha: sha || undefined });
         const p = await http('PUT', url, body);
         if (p.status === 200 || p.status === 201) break;
         if (p.status === 409 || p.status === 422) continue;
