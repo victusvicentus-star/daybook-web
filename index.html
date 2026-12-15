@@ -221,7 +221,7 @@
   function loadDay(d) {
     const m = moodAt(d);
     ui.date = d; ui.mood = m ? Number(m.mood) : 0; ui.tags = m ? (m.tags || []).slice() : []; ui.trigs = m ? (m.triggers || []).slice() : [];
-    ui.note = m ? m.note || '' : ''; ui.editing = !m;
+    ui.note = m ? m.note || '' : ''; ui.editing = !m; ui.dirty = false;
   }
   loadDay(today());
 
@@ -254,7 +254,7 @@
       h += '<div style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:' + col(m.mood) + '"></span><span class="big" style="font-size:20px">' + m.mood + '　' + esc(TX[S.lang].moods[m.mood - 1]) + '</span></div>';
       if (bits.length) h += '<div class="small" style="margin-top:4px">' + esc(bits.join(S.lang === 'ja' ? '、' : ', ')) + '</div>';
       if (m.note) h += '<div class="small" style="margin-top:4px">' + esc(m.note) + '</div>';
-      h += '<div class="row2"><button class="btn" id="mEdit" type="button">' + T('change') + '</button><button class="btn ghost" id="mOther" type="button">' + T('day') + '…</button></div>';
+      h += '<div class="row2"><button class="btn" id="mEdit" type="button">' + T('change') + '</button><button class="btn ghost" id="mOther" type="button">' + T('otherDay') + '</button></div>';
       return h + '</section>';
     }
     h += '<div class="mood5" id="m5">' + [1, 2, 3, 4, 5].map(v => '<button type="button" data-v="' + v + '"' + (ui.mood === v ? ' class="on"' : '') + '><b>' + v + '</b>' + esc(TX[S.lang].moods[v - 1]) + '</button>').join('') + '</div>';
@@ -321,11 +321,12 @@
     });
     on('sSync', 'click', () => sync(true));
     const set = document.getElementById('set'); if (set) set.ontoggle = () => { ui.setOpen = set.open; };
-    document.querySelectorAll('#m5 button').forEach(b => b.onclick = () => { ui.mood = Number(b.dataset.v); keepNote(); render(); });
+    document.querySelectorAll('#m5 button').forEach(b => b.onclick = () => { ui.mood = Number(b.dataset.v); ui.dirty = true; keepNote(); render(); });
+    on('mNote', 'input', () => { ui.dirty = true; });
     const tog = (arr, k) => { const i = arr.indexOf(k); if (i < 0) arr.push(k); else arr.splice(i, 1); };
-    document.querySelectorAll('#mTags button').forEach(b => b.onclick = () => { tog(ui.tags, b.dataset.k); keepNote(); render(); });
-    document.querySelectorAll('#mTrig button').forEach(b => b.onclick = () => { tog(ui.trigs, b.dataset.k); keepNote(); render(); });
-    on('mDate', 'change', e => { loadDay(e.target.value || today()); ui.editing = true; render(); });
+    document.querySelectorAll('#mTags button').forEach(b => b.onclick = () => { tog(ui.tags, b.dataset.k); ui.dirty = true; keepNote(); render(); });
+    document.querySelectorAll('#mTrig button').forEach(b => b.onclick = () => { tog(ui.trigs, b.dataset.k); ui.dirty = true; keepNote(); render(); });
+    on('mDate', 'change', e => { loadDay(e.target.value || today()); ui.editing = true; ui.dirty = true; render(); });
     on('mSave', 'click', () => {
       if (!ui.mood) return toast(T('pick'));
       keepNote();
@@ -333,9 +334,9 @@
       loadDay(ui.date); render();
     });
     on('mDel', 'click', () => { removeMood(ui.date); loadDay(ui.date); render(); });
-    on('mEdit', 'click', () => { ui.editing = true; render(); });
-    on('mOther', 'click', () => { ui.editing = true; render(); const d = $('#mDate'); if (d) d.focus(); });
-    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { loadDay(b.dataset.edit); ui.editing = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    on('mEdit', 'click', () => { ui.editing = true; ui.dirty = true; render(); });
+    on('mOther', 'click', () => { ui.editing = true; ui.dirty = true; render(); const d = $('#mDate'); if (d) d.focus(); });
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { loadDay(b.dataset.edit); ui.editing = true; ui.dirty = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     on('pStart', 'click', () => startPeriod($('#pDate').value || today()));
     on('pEnd', 'click', () => endPeriod($('#pDate').value || today(), !$('#pUnsure').checked));
   }
@@ -374,6 +375,7 @@
         throw new Error(p.status === 403 || p.status === 404 ? T('noWrite') : T('err', { c: p.status }));
       }
       S.lastSync = now(); ls.set(SKEY, S);
+      if (!ui.dirty) loadDay(ui.date);
       setPill('synced', 'ok'); syncing = false; render();
     } catch (e) {
       syncing = false; setPill('failed', 'err');
