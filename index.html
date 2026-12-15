@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daybook">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121615" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f3ef" media="(prefers-color-scheme: light)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Daybook</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #121615; --card: #1c2221; --ink: #e6ecea; --muted: #93a19d; --line: #2c3533; --input: #161b1a;
+    --accent: #4fb3a9; --accent-soft: #1f3634; --on-accent: #0f1413;
+    --period: #d9808b; --period-soft: #3a2428; --warn: #e07a66; --warn-soft: #3b2320; --ok: #5cbf7f; --info-dot: #8ea3cc;
+    --gentle: #a993d6; --gentle-soft: #2a2540; --shadow: rgba(0,0,0,.35); --toast-bg: #e6ecea; --toast-ink: #121615;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f5f3ef; --card: #ffffff; --ink: #23302e; --muted: #6b7774; --line: #e7e3dc; --input: #fbfaf8;
+      --accent: #2f6f6a; --accent-soft: #e3efed; --on-accent: #ffffff;
+      --period: #c4707b; --period-soft: #f6e3e5; --warn: #b5523f; --warn-soft: #f8e6e1; --ok: #3d8a5a; --info-dot: #6b7fa6;
+      --gentle: #7d64b8; --gentle-soft: #ece7f7; --shadow: rgba(0,0,0,.05); --toast-bg: #23302e; --toast-ink: #ffffff;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif; }
+  .wrap { max-width: 540px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; gap: 10px; padding: 6px 2px 14px; }
+  header img { width: 30px; height: 30px; border-radius: 8px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  .pill { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+  .pill.ok { color: var(--ok); } .pill.err { color: var(--warn); }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 2px var(--shadow); }
+  .card h2 { font-size: 14px; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .big { font-size: 24px; font-weight: 700; margin: 2px 0; }
+  .small { font-size: 13px; color: var(--muted); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .btn { min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--input); font-weight: 600; width: 100%; }
+  .btn.solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.p { background: var(--period-soft); border-color: transparent; color: var(--period); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+  .row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-top: 10px; }
+  .mood5 { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+  .mood5 button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 8px 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--input); font-size: 11px; }
+  .mood5 b { font-size: 20px; }
+  .mood5 .on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { min-height: 40px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--input); font-size: 14px; }
+  .chips .on { background: var(--gentle-soft); border-color: var(--gentle); color: var(--gentle); font-weight: 600; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  input, select, textarea { font: inherit; font-size: 16px; width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--input); color: var(--ink); }
+  input[type=checkbox] { width: 22px; height: 22px; padding: 0; }
+  .check { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 14px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .list .item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .list .item:first-child { border-top: 0; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 20px; }
+  details summary { font-weight: 600; cursor: pointer; padding: 4px 0; list-style: none; display: flex; justify-content: space-between; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: '+'; color: var(--muted); }
+  details[open] summary::after { content: '\2212'; }
+  .seg { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px; }
+  .seg button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--input); }
+  .seg .on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--toast-bg); color: var(--toast-ink); padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; pointer-events: none; transition: .2s; max-width: 90vw; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .hr { height: 1px; background: var(--line); margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="apple-touch-icon.png" alt=""><h1>Daybook</h1><button class="pill" id="pill" type="button">…</button></header>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+  // ---------- text (Japanese first) ----------
+  const TX = {
+    ja: {
+      setupTitle: 'はじめに', setupBody: 'AriからもらったGitHubアクセスキーを貼り付けてください。データは非公開のリポジトリに保存され、Ariのアプリと同期されます。',
+      key: 'GitHubアクセスキー', repo: 'リポジトリ（owner/name）', start: '始める',
+      otherDay: '別の日を記録', today: '今日', moodQ: '今日の気分は？', moodFor: '{date}の気分', moods: ['とても悪い', '悪い', 'ふつう', '良い', 'とても良い'],
+      fits: '当てはまるもの（任意）', trig: 'きっかけ（任意）', note: 'メモ（任意）', notePh: '何があったか、思ったこと',
+      tags: { down: '落ち込み・悲しい', irritable: 'イライラ', anxious: '不安', tired: '疲れ・眠い', pain: '生理痛・痛み', conflict: 'けんか・つらい出来事' },
+      trigs: { social: 'SNS', family: '家族', other: 'その他' },
+      save: '保存', saved: '保存しました', change: '変更', remove: '削除', removed: '削除しました', day: '日付', pick: '1〜5から選んでください',
+      period: '生理', started: '生理が始まった', ended: '生理が終わった', unsure: '終わった日がはっきりしない',
+      onDay: '生理中（{n}日目）', since: '{date}から', last: '前回の生理：{a}〜{b}', lastOpen: '{a}に開始（終了日未記録）', none: 'まだ記録がありません',
+      inside: 'その日はすでに生理期間に含まれています', dup: '記録済みです', needStart: '先に生理の開始日を記録してください', tooLong: '開始日から15日以上経っています。新しい生理として記録してください。',
+      startSaved: '生理開始日を保存しました', endSaved: '終了日を保存しました', recent: '最近の記録', moodWord: '気分',
+      settings: '設定', lang: 'Language / 言語', syncNow: '今すぐ同期', lastSync: '最終同期：{t}', never: 'まだ同期していません', keySaved: '保存しました',
+      off: '同期オフ', syncing: '同期中...', synced: '同期済み', failed: '同期失敗', failedMsg: '同期に失敗しました：{e}',
+      badKey: 'アクセスキーが無効です', noNet: '接続できません', noWrite: 'キーにリポジトリへの書き込み権限がありません', err: 'エラー {c}',
+      hint: 'ホーム画面に追加すると、アプリのように使えます（共有 → ホーム画面に追加）。', notCertain: '（不確か）'
+    },
+    en: {
+      setupTitle: 'Getting started', setupBody: 'Paste the GitHub access key Ari gave you. Your entries are saved in a private repo and sync with Ari’s apps.',
+      key: 'GitHub access key', repo: 'Repo (owner/name)', start: 'Start',
+      otherDay: 'Log another day', today: 'Today', moodQ: 'How are you today?', moodFor: 'Mood on {date}', moods: ['Very low', 'Low', 'Okay', 'Good', 'Great'],
+      fits: 'What fits? (optional)', trig: 'What set it off? (optional)', note: 'Note (optional)', notePh: 'What happened, how you felt',
+      tags: { down: 'Sad or down', irritable: 'Irritable', anxious: 'Anxious', tired: 'Tired or sleepy', pain: 'Cramps or pain', conflict: 'Conflict or crisis' },
+      trigs: { social: 'Social media', family: 'Family', other: 'Something else' },
+      save: 'Save', saved: 'Saved', change: 'Change', remove: 'Remove', removed: 'Removed', day: 'Day', pick: 'Pick 1 to 5',
+      period: 'Period', started: 'Period started', ended: 'Period ended', unsure: 'Not sure of the exact end day',
+      onDay: 'On your period (day {n})', since: 'since {date}', last: 'Last period: {a} to {b}', lastOpen: 'Started {a} (no end date yet)', none: 'Nothing logged yet',
+      inside: 'That day is already inside a logged period', dup: 'Already logged', needStart: 'Log the start of the period first', tooLong: 'That is more than 15 days after the start. Log a new period instead.',
+      startSaved: 'Period start saved', endSaved: 'End date saved', recent: 'Recent', moodWord: 'Mood',
+      settings: 'Settings', lang: 'Language / 言語', syncNow: 'Sync now', lastSync: 'Last synced {t}', never: 'Not synced yet', keySaved: 'Saved',
+      off: 'Sync off', syncing: 'Syncing...', synced: 'Synced', failed: 'Sync failed', failedMsg: 'Sync failed: {e}',
+      badKey: 'access key not valid', noNet: 'no connection', noWrite: 'key cannot write to the repo', err: 'error {c}',
+      hint: 'Add it to your Home Screen to use it like an app (Share, then Add to Home Screen).', notCertain: ' (not certain)'
+    }
+  };
+  const SKEY = 'daybook-web-settings', DKEY = 'daybook-web-data', PATH = 'sync/daybook.json';
+  const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const S = Object.assign({ lang: 'ja', token: '', owner: 'victusvicentus-star', repo: 'daybook-app', lastSync: null }, ls.get(SKEY) || {});
+  const T = (k, p) => { let x = TX[S.lang][k]; if (p) x = x.replace(/\{(\w+)\}/g, (m, n) => p[n] !== undefined ? p[n] : m); return x; };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = s => document.querySelector(s);
+
+  // ---------- dates (same rules as the apps) ----------
+  const DAY = 86400000;
+  const P = s => { const a = s.split('-').map(Number); return Date.UTC(a[0], a[1] - 1, a[2]); };
+  const F = t => new Date(t).toISOString().slice(0, 10);
+  const add = (s, n) => F(P(s) + n * DAY);
+  const diff = (a, b) => Math.round((P(b) - P(a)) / DAY);
+  const today = () => { const n = new Date(); return F(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); };
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const WJ = ['日', '月', '火', '水', '木', '金', '土'], WE = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const nice = s => { const d = new Date(P(s)); return S.lang === 'ja' ? (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日' : MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+  const niceW = s => { const w = new Date(P(s)).getUTCDay(); return S.lang === 'ja' ? nice(s) + '（' + WJ[w] + '）' : WE[w] + ', ' + nice(s); };
+  const now = () => Date.now();
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const live = a => (a || []).filter(x => x && !x.deleted);
+
+  // ---------- data and merge (same format and rules as logic.js) ----------
+  const ARRAYS = ['periods', 'extra', 'notes', 'moods'];
+  function normalize(d) {
+    const out = {};
+    if (d && typeof d === 'object') for (const k of Object.keys(d)) if (k !== 'local') out[k] = d[k];
+    out.version = 2;
+    for (const k of ARRAYS) out[k] = (Array.isArray(out[k]) ? out[k] : []).filter(x => x && typeof x === 'object').map(x => Object.assign({ id: newId(), updated: 0 }, x));
+    out.shared = Object.assign({ name: 'S', defaultCycle: 28, updated: 0 }, out.shared || {});
+    return out;
+  }
+  function merge(a, b) {
+    a = a || {}; b = b || {};
+    const out = { version: 2 };
+    const keys = new Set([...Object.keys(a), ...Object.keys(b), ...ARRAYS, 'shared']);
+    keys.delete('version'); keys.delete('local');
+    for (const k of keys) {
+      const va = a[k], vb = b[k];
+      if (ARRAYS.includes(k) || Array.isArray(va) || Array.isArray(vb)) {
+        const m = new Map();
+        for (const x of [...(Array.isArray(va) ? va : []), ...(Array.isArray(vb) ? vb : [])]) {
+          if (!x || typeof x !== 'object' || x.id == null) continue;
+          const cur = m.get(x.id);
+          if (!cur || (x.updated || 0) > (cur.updated || 0)) m.set(x.id, x);
+        }
+        out[k] = [...m.values()].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+      } else if ((va && typeof va === 'object') || (vb && typeof vb === 'object')) {
+        const oa = va && typeof va === 'object' ? va : {}, ob = vb && typeof vb === 'object' ? vb : {};
+        out[k] = (ob.updated || 0) > (oa.updated || 0) ? ob : oa;
+      } else out[k] = va !== undefined ? va : vb;
+    }
+    return out;
+  }
+  const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
+    : (v && typeof v === 'object') ? '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
+      : JSON.stringify(v === undefined ? null : v);
+  const canon = d => stable(merge(d, {}));
+
+  let D = normalize(ls.get(DKEY));
+  const persist = () => ls.set(DKEY, D);
+  const changed = () => { persist(); render(); queueSync(); };
+
+  // ---------- actions ----------
+  const moodAt = d => live(D.moods).find(m => m.date === d && m.src === 'her');
+  function saveMood(date, v) {
+    let m = D.moods.find(x => x.id === 'mood-' + date);
+    if (!m) { m = { id: 'mood-' + date, date }; D.moods.push(m); }
+    Object.assign(m, v, { date, src: 'her', deleted: false, updated: now() });
+    changed(); toast(T('saved'));
+  }
+  function removeMood(date) {
+    const m = D.moods.find(x => x.id === 'mood-' + date);
+    if (!m) return;
+    m.deleted = true; m.updated = now();
+    changed(); toast(T('removed'));
+  }
+  function startPeriod(date) {
+    const ps = live(D.periods);
+    if (ps.some(p => p.start === date)) return toast(T('dup'));
+    if (ps.some(p => p.end && date >= p.start && date <= p.end)) return toast(T('inside'));
+    D.periods.push({ id: newId(), start: date, end: null, endSure: true, note: '', updated: now() });
+    D.extra.forEach(e => { if (!e.deleted && e.date === date) { e.deleted = true; e.updated = now(); } });
+    changed(); toast(T('startSaved'));
+  }
+  function endPeriod(date, sure) {
+    const ps = live(D.periods).filter(p => p.start <= date).sort((a, b) => a.start.localeCompare(b.start));
+    const p = ps[ps.length - 1];
+    if (!p) return toast(T('needStart'));
+    if (diff(p.start, date) > 15) return toast(T('tooLong'));
+    p.end = date; p.endSure = !!sure; p.askAfter = null; p.updated = now();
+    changed(); toast(T('endSaved'));
+  }
+
+  // ---------- screen ----------
+  let ui = { date: today(), mood: 0, tags: [], trigs: [], editing: false, setOpen: false };
+  function loadDay(d) {
+    const m = moodAt(d);
+    ui.date = d; ui.mood = m ? Number(m.mood) : 0; ui.tags = m ? (m.tags || []).slice() : []; ui.trigs = m ? (m.triggers || []).slice() : [];
+    ui.note = m ? m.note || '' : ''; ui.editing = !m;
+  }
+  loadDay(today());
+
+  function periodHTML() {
+    const td = today();
+    const ps = live(D.periods).sort((a, b) => a.start.localeCompare(b.start));
+    const last = ps[ps.length - 1];
+    let h = '<section class="card"><h2>' + T('period') + '</h2>';
+    if (!last) h += '<div class="small">' + T('none') + '</div>';
+    else {
+      const open = !last.end && diff(last.start, td) <= 15 && td >= last.start;
+      const inP = open || (last.end && td >= last.start && td <= last.end);
+      if (inP) h += '<div class="big">' + esc(T('onDay', { n: diff(last.start, td) + 1 })) + '</div><div class="small">' + esc(T('since', { date: niceW(last.start) })) + '</div>';
+      else if (last.end) h += '<div>' + esc(T('last', { a: nice(last.start), b: nice(last.end) })) + (last.endSure === false ? esc(T('notCertain')) : '') + '</div>';
+      else h += '<div>' + esc(T('lastOpen', { a: nice(last.start) })) + '</div>';
+    }
+    h += '<label class="f" for="pDate">' + T('day') + '</label><input id="pDate" type="date" value="' + td + '" max="' + td + '">';
+    h += '<div class="row2"><button class="btn p" id="pStart" type="button">' + T('started') + '</button><button class="btn p" id="pEnd" type="button">' + T('ended') + '</button></div>';
+    h += '<label class="check"><input id="pUnsure" type="checkbox"> ' + T('unsure') + '</label>';
+    return h + '</section>';
+  }
+
+  function moodHTML() {
+    const td = today();
+    const m = moodAt(ui.date);
+    const title = ui.date === td ? T('moodQ') : T('moodFor', { date: niceW(ui.date) });
+    let h = '<section class="card"><h2>' + esc(title) + '</h2>';
+    if (m && !ui.editing) {
+      const bits = (m.tags || []).map(k => TX[S.lang].tags[k]).concat((m.triggers || []).map(k => TX[S.lang].trigs[k])).filter(Boolean);
+      h += '<div style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:' + col(m.mood) + '"></span><span class="big" style="font-size:20px">' + m.mood + '　' + esc(TX[S.lang].moods[m.mood - 1]) + '</span></div>';
+      if (bits.length) h += '<div class="small" style="margin-top:4px">' + esc(bits.join(S.lang === 'ja' ? '、' : ', ')) + '</div>';
+      if (m.note) h += '<div class="small" style="margin-top:4px">' + esc(m.note) + '</div>';
+      h += '<div class="row2"><button class="btn" id="mEdit" type="button">' + T('change') + '</button><button class="btn ghost" id="mOther" type="button">' + T('day') + '…</button></div>';
+      return h + '</section>';
+    }
+    h += '<div class="mood5" id="m5">' + [1, 2, 3, 4, 5].map(v => '<button type="button" data-v="' + v + '"' + (ui.mood === v ? ' class="on"' : '') + '><b>' + v + '</b>' + esc(TX[S.lang].moods[v - 1]) + '</button>').join('') + '</div>';
+    h += '<label class="f">' + T('fits') + '</label><div class="chips" id="mTags">' + Object.keys(TX[S.lang].tags).map(k => '<button type="button" data-k="' + k + '"' + (ui.tags.includes(k) ? ' class="on"' : '') + '>' + esc(TX[S.lang].tags[k]) + '</button>').join('') + '</div>';
+    h += '<label class="f">' + T('trig') + '</label><div class="chips" id="mTrig">' + Object.keys(TX[S.lang].trigs).map(k => '<button type="button" data-k="' + k + '"' + (ui.trigs.includes(k) ? ' class="on"' : '') + '>' + esc(TX[S.lang].trigs[k]) + '</button>').join('') + '</div>';
+    h += '<label class="f" for="mNote">' + T('note') + '</label><input id="mNote" placeholder="' + esc(T('notePh')) + '" value="' + esc(ui.note || '') + '">';
+    h += '<label class="f" for="mDate">' + T('day') + '</label><input id="mDate" type="date" value="' + ui.date + '" max="' + td + '">';
+    h += '<div class="row2"><button class="btn solid" id="mSave" type="button">' + T('save') + '</button>' + (m ? '<button class="btn danger" id="mDel" type="button">' + T('remove') + '</button>' : '<span></span>') + '</div>';
+    return h + '</section>';
+  }
+  const col = v => v <= 2 ? 'var(--warn)' : v === 3 ? 'var(--info-dot)' : 'var(--ok)';
+
+  function recentHTML() {
+    const items = [];
+    live(D.moods).filter(m => m.src === 'her' && m.mood).forEach(m => items.push({ d: m.date, k: 'm', m }));
+    live(D.periods).forEach(p => { items.push({ d: p.start, k: 's' }); if (p.end) items.push({ d: p.end, k: 'e', p }); });
+    items.sort((a, b) => b.d.localeCompare(a.d));
+    const top = items.slice(0, 10);
+    if (!top.length) return '';
+    let h = '<section class="card"><h2>' + T('recent') + '</h2><div class="list">';
+    top.forEach(x => {
+      if (x.k === 'm') h += '<div class="item"><span class="dot" style="background:' + col(x.m.mood) + '"></span><div style="flex:1"><div>' + esc(niceW(x.d)) + '：' + esc(TX[S.lang].moods[x.m.mood - 1]) + '</div>' + (x.m.note ? '<div class="small">' + esc(x.m.note) + '</div>' : '') + '</div><button class="x" type="button" data-edit="' + x.d + '" aria-label="' + T('change') + '">›</button></div>';
+      else h += '<div class="item"><span class="dot" style="background:var(--period)"></span><div style="flex:1">' + esc(niceW(x.d)) + '：' + esc(x.k === 's' ? T('started') : T('ended') + (x.p.endSure === false ? T('notCertain') : '')) + '</div></div>';
+    });
+    return h + '</div></section>';
+  }
+
+  function settingsHTML() {
+    let h = '<section class="card"><details id="set"' + (ui.setOpen ? ' open' : '') + '><summary>' + T('settings') + '</summary>';
+    h += '<label class="f">' + T('lang') + '</label><div class="seg" id="lang"><button type="button" data-l="ja"' + (S.lang === 'ja' ? ' class="on"' : '') + '>日本語</button><button type="button" data-l="en"' + (S.lang === 'en' ? ' class="on"' : '') + '>English</button></div>';
+    h += '<label class="f" for="sKey">' + T('key') + '</label><input id="sKey" type="password" autocomplete="off" placeholder="github_pat_..." value="' + esc(S.token) + '">';
+    h += '<label class="f" for="sRepo">' + T('repo') + '</label><input id="sRepo" autocapitalize="off" autocorrect="off" value="' + esc(S.owner + '/' + S.repo) + '">';
+    h += '<div class="row2"><button class="btn solid" id="sSave" type="button">' + T('save') + '</button><button class="btn" id="sSync" type="button">' + T('syncNow') + '</button></div>';
+    h += '<div class="small" style="margin-top:8px">' + esc(S.lastSync ? T('lastSync', { t: new Date(S.lastSync).toLocaleString(S.lang === 'ja' ? 'ja-JP' : undefined) }) : T('never')) + '</div>';
+    h += '<div class="hr"></div><div class="small">' + T('hint') + '</div>';
+    return h + '</details></section>';
+  }
+
+  function setupHTML() {
+    let h = '<section class="card"><h2>' + T('setupTitle') + '</h2><div>' + T('setupBody') + '</div>';
+    h += '<label class="f">' + T('lang') + '</label><div class="seg" id="lang"><button type="button" data-l="ja"' + (S.lang === 'ja' ? ' class="on"' : '') + '>日本語</button><button type="button" data-l="en"' + (S.lang === 'en' ? ' class="on"' : '') + '>English</button></div>';
+    h += '<label class="f" for="sKey">' + T('key') + '</label><input id="sKey" type="password" autocomplete="off" placeholder="github_pat_...">';
+    h += '<label class="f" for="sRepo">' + T('repo') + '</label><input id="sRepo" autocapitalize="off" autocorrect="off" value="' + esc(S.owner + '/' + S.repo) + '">';
+    h += '<button class="btn solid" id="sSave" type="button" style="margin-top:14px">' + T('start') + '</button>';
+    h += '<div class="small" style="margin-top:12px">' + T('hint') + '</div>';
+    return h + '</section>';
+  }
+
+  function render() {
+    keepNote();
+    document.documentElement.lang = S.lang;
+    $('#main').innerHTML = S.token ? moodHTML() + periodHTML() + recentHTML() + settingsHTML() : setupHTML();
+    setPill(pillKey, pillCls);
+    bind();
+  }
+
+  function bind() {
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el['on' + ev] = fn; };
+    document.querySelectorAll('#lang button').forEach(b => b.onclick = () => { S.lang = b.dataset.l; ls.set(SKEY, S); render(); });
+    on('sSave', 'click', () => {
+      const r = ($('#sRepo').value || '').trim().split('/');
+      S.token = ($('#sKey').value || '').trim(); S.owner = r[0] || ''; S.repo = r[1] || '';
+      ls.set(SKEY, S); toast(T('keySaved')); render(); sync(true);
+    });
+    on('sSync', 'click', () => sync(true));
+    const set = document.getElementById('set'); if (set) set.ontoggle = () => { ui.setOpen = set.open; };
+    document.querySelectorAll('#m5 button').forEach(b => b.onclick = () => { ui.mood = Number(b.dataset.v); keepNote(); render(); });
+    const tog = (arr, k) => { const i = arr.indexOf(k); if (i < 0) arr.push(k); else arr.splice(i, 1); };
+    document.querySelectorAll('#mTags button').forEach(b => b.onclick = () => { tog(ui.tags, b.dataset.k); keepNote(); render(); });
+    document.querySelectorAll('#mTrig button').forEach(b => b.onclick = () => { tog(ui.trigs, b.dataset.k); keepNote(); render(); });
+    on('mDate', 'change', e => { loadDay(e.target.value || today()); ui.editing = true; render(); });
+    on('mSave', 'click', () => {
+      if (!ui.mood) return toast(T('pick'));
+      keepNote();
+      saveMood(ui.date, { mood: ui.mood, tags: ui.tags.slice(), triggers: ui.trigs.slice(), note: (ui.note || '').trim() });
+      loadDay(ui.date); render();
+    });
+    on('mDel', 'click', () => { removeMood(ui.date); loadDay(ui.date); render(); });
+    on('mEdit', 'click', () => { ui.editing = true; render(); });
+    on('mOther', 'click', () => { ui.editing = true; render(); const d = $('#mDate'); if (d) d.focus(); });
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { loadDay(b.dataset.edit); ui.editing = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    on('pStart', 'click', () => startPeriod($('#pDate').value || today()));
+    on('pEnd', 'click', () => endPeriod($('#pDate').value || today(), !$('#pUnsure').checked));
+  }
+  function keepNote() { const n = $('#mNote'); if (n) ui.note = n.value; }
+
+  // ---------- sync with GitHub (same file and rules as the apps) ----------
+  let pillKey = 'off', pillCls = '', syncing = false, timer = null;
+  function setPill(key, cls) { pillKey = key; pillCls = cls || ''; const p = $('#pill'); p.textContent = T(key); p.className = 'pill ' + pillCls; }
+  $('#pill').onclick = () => sync(true);
+  const queueSync = () => { clearTimeout(timer); timer = setTimeout(() => sync(false), 1500); };
+  const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+  const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\s/g, ''))));
+  const http = (method, url, body) => fetch(url, {
+    method, body: body || undefined, cache: 'no-store',
+    headers: { 'Authorization': 'Bearer ' + S.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }
+  }).then(async r => ({ status: r.status, body: await r.text() })).catch(e => ({ status: 0, body: String(e) }));
+
+  async function sync(manual) {
+    if (!S.token || !S.owner || !S.repo) { setPill('off', ''); return; }
+    if (syncing) return;
+    syncing = true; setPill('syncing', '');
+    const url = 'https://api.github.com/repos/' + encodeURIComponent(S.owner) + '/' + encodeURIComponent(S.repo) + '/contents/' + PATH;
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const g = await http('GET', url + '?t=' + now());
+        let remote = null, sha = null;
+        if (g.status === 200) { const j = JSON.parse(g.body); sha = j.sha; remote = normalize(JSON.parse(b64dec(j.content))); }
+        else if (g.status !== 404) throw new Error(g.status === 401 ? T('badKey') : g.status === 0 ? T('noNet') : T('err', { c: g.status }));
+        const merged = merge(D, remote || {});
+        D = normalize(merged); persist();
+        if (remote && canon(remote) === canon(D)) break;
+        const body = JSON.stringify({ message: 'Update data (iPhone)', content: b64enc(JSON.stringify(merge(D, {}), null, 1)), sha: sha || undefined });
+        const p = await http('PUT', url, body);
+        if (p.status === 200 || p.status === 201) break;
+        if (p.status === 409 || p.status === 422) continue;
+        throw new Error(p.status === 403 || p.status === 404 ? T('noWrite') : T('err', { c: p.status }));
+      }
+      S.lastSync = now(); ls.set(SKEY, S);
+      setPill('synced', 'ok'); syncing = false; render();
+    } catch (e) {
+      syncing = false; setPill('failed', 'err');
+      if (manual) toast(T('failedMsg', { e: e.message }));
+    }
+  }
+
+  let toastT = null;
+  function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200); }
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ui.date !== today() && !ui.editing) loadDay(today()); sync(false); } });
+  render();
+  sync(false);
+}
+</script>
+</body>
+</html>
