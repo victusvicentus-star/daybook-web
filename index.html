@@ -223,7 +223,7 @@
     if (!x) { d.devices.push({ id, kind, name, firstSeen: nowMs, lastSeen: nowMs, updated: nowMs }); return true; }
     const fix = x.kind !== kind;
     if (fix) { if (!x.name || x.name === 'iPhone' || x.name === 'Browser') x.name = name; x.kind = kind; }
-    if (!fix && !x.deleted && nowMs - (x.lastSeen || 0) < 6 * 3600 * 1000) return false;
+    if (!fix && !x.deleted && nowMs - (x.lastSeen || 0) < 3600 * 1000) return false;
     x.deleted = false; x.lastSeen = nowMs; x.updated = nowMs;
     return true;
   }
@@ -245,30 +245,30 @@
   function saveMood(date, v) {
     let m = D.moods.find(x => x.id === 'mood-' + date);
     if (!m) { m = { id: 'mood-' + date, date }; D.moods.push(m); }
-    Object.assign(m, v, { date, src: 'her', deleted: false, updated: now() });
+    Object.assign(m, v, { date, src: 'her', deleted: false, updated: now(), herAt: now(), herDid: 'mood' });
     changed(); toast(T('saved'));
   }
   function removeMood(date) {
     const m = D.moods.find(x => x.id === 'mood-' + date);
     if (!m) return;
-    m.deleted = true; m.updated = now();
+    m.deleted = true; m.updated = now(); m.herAt = now(); m.herDid = 'delete';
     changed(); toast(T('removed'));
   }
   function addExtra(date, kind, note) {
-    D.extra.push({ id: newId(), date, kind, note: note || '', src: 'her', updated: now() });
+    D.extra.push({ id: newId(), date, kind, note: note || '', src: 'her', updated: now(), herAt: now(), herDid: 'extra' });
     changed(); toast(T('saved'));
   }
   function removeEntry(kind, id) {
     const x = D[kind].find(i => i.id === id);
     if (!x) return;
-    x.deleted = true; x.updated = now();
+    x.deleted = true; x.updated = now(); x.herAt = now(); x.herDid = 'delete';
     changed(); toast(T('removed'));
   }
   function startPeriod(date) {
     const ps = live(D.periods);
     if (ps.some(p => p.start === date)) return toast(T('dup'));
     if (ps.some(p => p.end && date >= p.start && date <= p.end)) return toast(T('inside'));
-    D.periods.push({ id: newId(), start: date, end: null, endSure: true, note: '', updated: now() });
+    D.periods.push({ id: newId(), start: date, end: null, endSure: true, note: '', src: 'her', updated: now(), herAt: now(), herDid: 'start' });
     D.extra.forEach(e => { if (!e.deleted && e.date === date) { e.deleted = true; e.updated = now(); } });
     changed(); toast(T('startSaved'));
   }
@@ -277,7 +277,7 @@
     const p = ps[ps.length - 1];
     if (!p) return toast(T('needStart'));
     if (diff(p.start, date) > 15) return toast(T('tooLong'));
-    p.end = date; p.endSure = !!sure; p.askAfter = null; p.updated = now();
+    p.end = date; p.endSure = !!sure; p.askAfter = null; p.updated = now(); p.herAt = now(); p.herDid = 'end';
     changed(); toast(T('endSaved'));
   }
 
@@ -566,7 +566,7 @@
         touchDevice(D, S.deviceId, ...detectDevice(), now());
         persist();
         if (remote && canon(remote) === canon(D)) break;
-        const body = JSON.stringify({ message: 'Update data (web page)', content: b64enc(JSON.stringify(merge(D, {}), null, 1)), sha: sha || undefined });
+        const body = JSON.stringify({ message: 'Update data (web page) [' + S.deviceId + ']', content: b64enc(JSON.stringify(merge(D, {}), null, 1)), sha: sha || undefined });
         const p = await http('PUT', url, body);
         if (p.status === 200 || p.status === 201) break;
         if (p.status === 409 || p.status === 422) continue;
