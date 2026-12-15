@@ -80,6 +80,11 @@
   .seg3 button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--input); font-size: 14px; }
   .seg3 .on { background: var(--extra-soft); border-color: var(--extra); color: var(--extra); font-weight: 600; }
   .confirm { position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 516px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  .chips .chip { display: inline-block; padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
+  .chips .chip.g { background: var(--gentle-soft); color: var(--gentle); }
+  .chk { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; background: var(--input); }
+  .chk .dot { margin-top: 6px; background: var(--info-dot); }
+  .chk.warn .dot { background: var(--warn); } .chk.ok .dot { background: var(--ok); }
   .hr { height: 1px; background: var(--line); margin: 14px 0; }
 </style>
 </head>
@@ -104,6 +109,16 @@
       period: '生理', started: '生理が始まった', ended: '生理が終わった', unsure: '終わった日がはっきりしない',
       onDay: '生理中（{n}日目）', since: '{date}から', last: '前回の生理：{a}〜{b}', lastOpen: '{a}に開始（終了日未記録）', none: 'まだ記録がありません',
       inside: 'その日はすでに生理期間に含まれています', dup: '記録済みです', needStart: '先に生理の開始日を記録してください', tooLong: '開始日から15日以上経っています。新しい生理として記録してください。',
+      nextP: '次の生理', likely: '{a}〜{b}の可能性が高い', endAround: '{date}ごろ終了予定', cycleDay: '周期{n}日目', endsAround: '{date}ごろ終了予定',
+      ovT: '排卵', ovMost: '最も可能性が高いのは{date}', fertT: '妊娠しやすい期間', nowW: '今', estW: '推定', nextCycle: '（次の周期）',
+      notReliable: 'これらは推定です。避妊や妊娠の計画には使えません。', checksT: 'からだのチェック', logAsStart: '{date}を生理開始日として記録',
+      gentleChip: 'いたわりの日', gentleTxt: '生理の前後は気分が落ち込みやすい時期です。無理をせず、自分をいたわってね。', gentleSoon: 'いたわりの日は{date}から',
+      chartT: '生理前後の気分', chartEmpty: '気分を記録していくと、2〜3周期後に、気分が下がる日が周期の同じ時期に重なっているかが分かります。',
+      chartAxis: '生理開始の前後の日数', day1: '1日目', chartCmp: 'いたわりの日の平均：{a}（{n}日）。その他の日：{b}（{m}日）。', chartDip: 'この時期に気分が下がりやすい傾向があります。',
+      chartCount: '{n}日分を記録済み。いたわりの日とそれ以外の日にそれぞれ3日以上たまると比較が出ます。', chartOnly: '自分で記録した気分だけを使っています。', chartDoc: '主治医に見せるときの参考にどうぞ（診断ではありません）。',
+      showGentle: '「いたわりの日」を表示', showChart: '気分のグラフを表示', loadingBody: '予測を読み込み中...',
+      devices: 'デバイス', devicesTxt: 'キーを使ってDaybookを開いたスマホ、PC、iPhoneがここに表示されます。', thisDev: '（このデバイス）', firstUsed: '初回 {date}', lastSeen: '最終 {when}', devName: 'このデバイスの名前', devAfter: '最初の同期のあとに表示されます。',
+      kindsDev: { android: 'Android', pc: 'PC', iphone: 'iPhone', browser: 'ブラウザ' }, defNames: { 'Android phone': 'Androidスマホ', 'PC': 'PC', 'iPhone': 'iPhone', 'Browser': 'ブラウザ' },
       extraT: '予定外の出血', kinds: { spotting: '少量の出血', light: '軽い出血', heavy: '多い出血' }, extraNotePh: 'メモ（任意）', extraSave: '予定外の出血を保存', delQ: 'この記録を削除しますか？', yes: '削除する', no: 'やめる',
       startSaved: '生理開始日を保存しました', endSaved: '終了日を保存しました', recent: '最近の記録', moodWord: '気分',
       settings: '設定', lang: 'Language / 言語', syncNow: '今すぐ同期', lastSync: '最終同期：{t}', never: 'まだ同期していません', keySaved: '保存しました',
@@ -122,6 +137,16 @@
       period: 'Period', started: 'Period started', ended: 'Period ended', unsure: 'Not sure of the exact end day',
       onDay: 'On your period (day {n})', since: 'since {date}', last: 'Last period: {a} to {b}', lastOpen: 'Started {a} (no end date yet)', none: 'Nothing logged yet',
       inside: 'That day is already inside a logged period', dup: 'Already logged', needStart: 'Log the start of the period first', tooLong: 'That is more than 15 days after the start. Log a new period instead.',
+      nextP: 'Next period', likely: 'likely between {a} and {b}', endAround: 'Expected to end around {date}', cycleDay: 'Cycle day {n}', endsAround: 'Ends around {date}',
+      ovT: 'Ovulation', ovMost: 'Most likely {date}', fertT: 'Fertile window', nowW: 'Now', estW: 'estimate', nextCycle: ' (next cycle)',
+      notReliable: 'These are estimates and are not reliable for preventing or planning a pregnancy.', checksT: 'Body check', logAsStart: 'Log {date} as period start',
+      gentleChip: 'Gentle days', gentleTxt: 'You may feel lower around your period. Go easy on yourself.', gentleSoon: 'Gentle days start {date}',
+      chartT: 'Mood around your period', chartEmpty: 'As you log your mood, after 2 or 3 cycles you can see whether your low days land in the same part of your cycle.',
+      chartAxis: 'days before / after your period starts', day1: 'Day 1', chartCmp: 'Average on gentle days: {a} ({n} days). Other days: {b} ({m} days).', chartDip: 'Your mood tends to dip around your period.',
+      chartCount: '{n} days logged. The comparison shows once there are 3 or more days inside and outside the gentle days.', chartOnly: 'Uses only the moods you logged yourself.', chartDoc: 'Something you can show your doctor; not a diagnosis.',
+      showGentle: 'Show gentle days', showChart: 'Show the mood chart', loadingBody: 'Loading predictions...',
+      devices: 'Devices', devicesTxt: 'Every phone, PC or iPhone that opens Daybook with a key shows up here.', thisDev: ' (this device)', firstUsed: 'first used {date}', lastSeen: 'last seen {when}', devName: "This device's name", devAfter: 'Shows up after the first sync.',
+      kindsDev: { android: 'Android', pc: 'PC', iphone: 'iPhone', browser: 'Browser' }, defNames: { 'Android phone': 'Android phone', 'PC': 'PC', 'iPhone': 'iPhone', 'Browser': 'Browser' },
       extraT: 'Unexpected bleeding', kinds: { spotting: 'Spotting', light: 'Light bleeding', heavy: 'Heavy bleeding' }, extraNotePh: 'Optional note', extraSave: 'Save unexpected bleeding', delQ: 'Delete this entry?', yes: 'Delete', no: 'Keep',
       startSaved: 'Period start saved', endSaved: 'End date saved', recent: 'Recent', moodWord: 'Mood',
       settings: 'Settings', lang: 'Language / 言語', syncNow: 'Sync now', lastSync: 'Last synced {t}', never: 'Not synced yet', keySaved: 'Saved',
@@ -132,7 +157,9 @@
   };
   const SKEY = 'daybook-web-settings', DKEY = 'daybook-web-data', PATH = 'sync/daybook.json';
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  const S = Object.assign({ lang: 'ja', token: '', owner: 'victusvicentus-star', repo: 'daybook-app', lastSync: null }, ls.get(SKEY) || {});
+  const YOU = {"en": {"Her cycle length varies by {n} days between the shortest and longest.": "Your cycle length varies by {n} days between the shortest and longest.", "At her age, more than {n} days of variation counts as irregular.": "At your age, more than {n} days of variation counts as irregular.", "Her cycle length varies by {n} days. For ages 26 to 41 that counts as irregular; add her birth year in Settings to check.": "Your cycle length varies by {n} days. For ages 26 to 41 that counts as irregular.", "More than 7 to 9 days of variation (depending on age) counts as irregular. Add her birth year in Settings for a more exact check.": "More than 7 to 9 days of variation (depending on age) counts as irregular.", "Her cycles look regular (usual length {n} days).": "Your cycles look regular (usual length {n} days).", "Her last cycle ({n} days) was quite different from her usual ({m} days). One odd cycle is common; keep an eye on the next one.": "Your last cycle ({n} days) was quite different from your usual ({m} days). One odd cycle is common; keep an eye on the next one.", "Her last cycle was {n} days, within the normal 24 to 38 days.": "Your last cycle was {n} days, within the normal 24 to 38 days.", "Her last period lasted {n} days, within the normal range (up to 8 days).": "Your last period lasted {n} days, within the normal range (up to 8 days).", "Her period is {n} days late compared with the estimate.": "Your period is {n} days late compared with the estimate.", "Her period was expected 1 day ago. A few days late is common.": "Your period was expected 1 day ago. A few days late is common.", "Her period was expected {n} days ago. A few days late is common.": "Your period was expected {n} days ago. A few days late is common.", "The estimate is based on only one cycle, so it may just be her normal length.": "The estimate is based on only one cycle, so it may just be your normal length.", "{what} on {date} came right before her next period, which is common.": "{what} on {date} came right before your next period, which is common.", "{what} on {date} was around her likely ovulation. Light spotting in the middle of the cycle can be normal.": "{what} on {date} was around your likely ovulation. Light spotting in the middle of the cycle can be normal."}, "ja": {"After ovulation": "排卵後", "At her age, more than {n} days of variation counts as irregular.": "あなたの年齢では、{n}日を超える差は不規則とされます。", "Before the fertile window": "妊娠しやすい期間の前", "Expected 1 day ago": "予定日から1日経過", "Expected {n} days ago": "予定日から{n}日経過", "Fertile window (estimate)": "妊娠しやすい期間（推定）", "Her cycle length varies by {n} days between the shortest and longest.": "最短と最長の周期の差は{n}日です。", "Her cycle length varies by {n} days. For ages 26 to 41 that counts as irregular; add her birth year in Settings to check.": "周期の差は{n}日です。26〜41歳では不規則とされる差です。", "Her cycles look regular (usual length {n} days).": "周期は規則的です（いつもの長さ：{n}日）。", "Her last cycle ({n} days) was quite different from her usual ({m} days). One odd cycle is common; keep an eye on the next one.": "前回の周期（{n}日）はいつも（{m}日）とかなり違いました。たまにあることなので、次の周期を見てみましょう。", "Her last cycle was {n} days, within the normal 24 to 38 days.": "前回の周期は{n}日で、正常範囲（24〜38日）内です。", "Her last period lasted {n} days, within the normal range (up to 8 days).": "前回の生理は{n}日間で、正常範囲（8日以内）です。", "Her period is {n} days late compared with the estimate.": "生理が予定より{n}日遅れています。", "Her period was expected 1 day ago. A few days late is common.": "生理の予定日から1日経っています。数日の遅れはよくあることです。", "Her period was expected {n} days ago. A few days late is common.": "生理の予定日から{n}日経っています。数日の遅れはよくあることです。", "Likely ovulation days": "排卵の可能性が高い時期", "More than 7 to 9 days of variation (depending on age) counts as irregular. Add her birth year in Settings for a more exact check.": "7〜9日（年齢による）を超える差は不規則とされます。", "Most likely ovulation day": "最も可能性の高い排卵日", "No end date logged for the period that started {date}.": "{date}に始まった生理の終了日が記録されていません。", "Only one period logged so far, so predictions use a {n}-day cycle. They will adjust once the next start is logged.": "記録された生理はまだ1回だけなので、{n}日周期で予測しています。次の開始日を記録すると調整されます。", "Period expected soon": "もうすぐ生理予定", "Period, day {n}": "生理{n}日目", "Stress, travel or illness can delay it; if it is much later than this, a pregnancy test or a doctor can rule things out.": "ストレス、旅行、体調不良で遅れることがあります。これよりさらに遅れる場合は、妊娠検査薬や病院で確認できます。", "The cycle that started {date} was {n} days, longer than the normal 24 to 38 days.": "{date}に始まった周期は{n}日で、正常範囲（24〜38日）より長いです。", "The cycle that started {date} was {n} days, shorter than the normal 24 to 38 days.": "{date}に始まった周期は{n}日で、正常範囲（24〜38日）より短いです。", "The end date {date} is marked as not certain.": "終了日{date}は「不確か」になっています。", "The estimate is based on only one cycle, so it may just be her normal length.": "推定は1周期分のデータだけなので、あなたにとっては普通の長さかもしれません。", "The period that started {date} lasted only 1 day, shorter than usual.": "{date}に始まった生理は1日だけで、通常より短いです。", "The period that started {date} lasted {n} days. Periods longer than 8 days are worth mentioning to a doctor.": "{date}に始まった生理は{n}日間続きました。8日を超える場合は医師に相談してみてください。", "{n} days of unexpected bleeding this cycle. Worth mentioning to a doctor if it continues.": "この周期に予定外の出血が{n}日ありました。続く場合は医師に相談してみてください。", "{what} on {date} came around the expected period. It may be the start: if it turns into a normal flow, log it as a new period.": "{date}の{what}は、生理予定日のころでした。生理の始まりかもしれません。通常の出血になったら、「生理が始まった」で記録してください。", "{what} on {date} came right before her next period, which is common.": "{date}の{what}は次の生理の直前で、よくあることです。", "{what} on {date} happened between periods. Once in a while it can happen (stress, illness, medication changes), but if it keeps happening or is heavy, it is worth mentioning to a doctor.": "{date}の{what}は生理と生理の間に起きました。ストレス、体調不良、薬の変更などでたまに起こりますが、繰り返す場合や量が多い場合は医師に相談してみてください。", "{what} on {date} was around her likely ovulation. Light spotting in the middle of the cycle can be normal.": "{date}の{what}は排卵予想日のころでした。周期の中ごろの少量の出血は正常なこともあります。", "{what} on {date} was before the first logged period.": "{date}の{what}は、最初に記録された生理より前です。", "Spotting": "少量の出血", "Light bleeding": "軽い出血", "Heavy bleeding": "多い出血", "Bleeding": "出血", "today": "今日", "tomorrow": "明日", "yesterday": "昨日", "in {n} days": "あと{n}日", "{n} days ago": "{n}日前", "1 day": "1日", "{n} days": "{n}日"}};
+  const S = Object.assign({ lang: 'ja', showGentle: true, showChart: true, deviceId: '', token: '', owner: 'victusvicentus-star', repo: 'daybook-app', lastSync: null }, ls.get(SKEY) || {});
+  if (!S.deviceId) { S.deviceId = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
   const T = (k, p) => { let x = TX[S.lang][k]; if (p) x = x.replace(/\{(\w+)\}/g, (m, n) => p[n] !== undefined ? p[n] : m); return x; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = s => document.querySelector(s);
@@ -153,7 +180,7 @@
   const live = a => (a || []).filter(x => x && !x.deleted);
 
   // ---------- data and merge (same format and rules as logic.js) ----------
-  const ARRAYS = ['periods', 'extra', 'notes', 'moods'];
+  const ARRAYS = ['periods', 'extra', 'notes', 'moods', 'devices'];
   function normalize(d) {
     const out = {};
     if (d && typeof d === 'object') for (const k of Object.keys(d)) if (k !== 'local') out[k] = d[k];
@@ -189,6 +216,15 @@
       : JSON.stringify(v === undefined ? null : v);
   const canon = d => stable(merge(d, {}));
 
+  function touchDevice(d, id, kind, name, nowMs) {
+    if (!id) return false;
+    if (!Array.isArray(d.devices)) d.devices = [];
+    const x = d.devices.find(e => e.id === id);
+    if (!x) { d.devices.push({ id, kind, name, firstSeen: nowMs, lastSeen: nowMs, updated: nowMs }); return true; }
+    if (!x.deleted && nowMs - (x.lastSeen || 0) < 6 * 3600 * 1000) return false;
+    x.deleted = false; x.lastSeen = nowMs; x.updated = nowMs;
+    return true;
+  }
   let D = normalize(ls.get(DKEY));
   const persist = () => ls.set(DKEY, D);
   const changed = () => { persist(); render(); queueSync(); };
@@ -306,6 +342,111 @@
     return h + '</div></section>';
   }
 
+  // ---------- predictions: the same logic.js the apps use, read from the private repo ----------
+  const LKEY = 'daybook-web-logic';
+  let L = null;
+  function useLogic(src) {
+    try { const w = {}; new Function('window', 'module', src)(w, undefined); if (w.DB && w.DB.analyze) { L = w.DB; return true; } } catch (e) {}
+    return false;
+  }
+  { const c = ls.get(LKEY); if (c) useLogic(c); }
+  async function loadLogic() {
+    if (!S.token) return;
+    const r = await http('GET', 'https://api.github.com/repos/' + encodeURIComponent(S.owner) + '/' + encodeURIComponent(S.repo) + '/contents/app/src/main/assets/logic.js?t=' + now());
+    if (r.status !== 200) return;
+    try { const src = b64dec(JSON.parse(r.body).content); if (src !== ls.get(LKEY) && useLogic(src)) { ls.set(LKEY, src); render(); } } catch (e) {}
+  }
+  function analyzeFor(moods) {
+    if (!L) return null;
+    L.setLang(S.lang, YOU[S.lang]);
+    const d = Object.assign({}, D, { moods: moods || [] });
+    try { return L.analyze(d, today()); } catch (e) { return null; }
+  }
+
+  function heroHTML() {
+    const r = analyzeFor([]);
+    if (!r) return S.token ? '<section class="card"><div class="small">' + T('loadingBody') + '</div></section>' : '';
+    if (r.empty) return '';
+    const td = today();
+    let h = '<section class="card">';
+    if (r.ongoing) {
+      h += '<h2>' + T('period') + '</h2><div class="big">' + esc(T('endsAround', { date: nice(r.estEnd) })) + '</div>';
+      h += '<div class="small">' + esc(T('nextP')) + '：' + esc(nice(r.next)) + '</div>';
+    } else {
+      h += '<h2>' + T('nextP') + '</h2><div class="big">' + esc(niceW(r.next)) + '</div>';
+      h += '<div class="small">' + esc(L.rel(r.daysToNext)) + (S.lang === 'ja' ? '・' : ' · ') + esc(T('likely', { a: nice(r.nextEarly), b: nice(r.nextLate) })) + '</div>';
+      h += '<div class="small">' + esc(T('endAround', { date: nice(L.add(r.next, r.avgLen - 1)) })) + '</div>';
+    }
+    h += '<div class="chips" style="margin-top:10px"><span class="chip">' + esc(T('cycleDay', { n: r.cycleDay })) + (S.lang === 'ja' ? '・' : ' · ') + esc(r.phase.text) + '</span>';
+    if (S.showGentle && r.gentle) h += '<span class="chip g">' + esc(T('gentleChip')) + '</span>';
+    h += '</div>';
+    if (S.showGentle && r.gentle) h += '<div class="small" style="margin-top:8px">' + esc(T('gentleTxt')) + '</div>';
+    else if (S.showGentle && r.daysToNext > 0 && r.daysToNext <= 7) h += '<div class="small" style="margin-top:8px">' + esc(T('gentleSoon', { date: niceW(r.gStart) })) + '</div>';
+    return h + '</section>';
+  }
+
+  function bodyHTML() {
+    const r = analyzeFor([]);
+    if (!r || r.empty) return '';
+    const td = today();
+    const passed = td > r.fEnd;
+    const ov = passed ? r.ov2 : r.ov, fs = passed ? r.fStart2 : r.fStart, fe = passed ? r.fEnd2 : r.fEnd;
+    const oe = passed ? r.ovEarly2 : r.ovEarly, ol = passed ? r.ovLate2 : r.ovLate;
+    let h = '<section class="card"><div class="row2" style="margin-top:0">';
+    h += '<div><h2>' + T('ovT') + '</h2><div style="font-weight:700;font-size:18px">' + esc(L.range(oe, ol)) + '</div><div class="small">' + esc(T('ovMost', { date: nice(ov) })) + (passed ? esc(T('nextCycle')) : '') + '</div></div>';
+    h += '<div><h2>' + T('fertT') + '</h2><div style="font-weight:700;font-size:18px">' + esc(L.range(fs, fe)) + '</div><div class="small">' + esc(td >= fs && td <= fe ? T('nowW') : L.rel(L.diff(td, fs))) + (S.lang === 'ja' ? '・' : ' · ') + T('estW') + '</div></div>';
+    h += '</div><div class="small" style="margin-top:10px">' + T('notReliable') + '</div></section>';
+    h += '<section class="card"><h2>' + T('checksT') + '</h2>';
+    r.checks.forEach(c => {
+      h += '<div class="chk ' + c.level + '"><span class="dot"></span><div>' + esc(c.text);
+      if (c.action && c.action.kind === 'startFromExtra') h += '<div><button class="btn p" type="button" data-start="' + c.action.date + '" style="margin-top:8px">' + esc(T('logAsStart', { date: nice(c.action.date) })) + '</button></div>';
+      h += '</div></div>';
+    });
+    return h + '</section>';
+  }
+
+  function chartHTML() {
+    if (!S.showChart) return '';
+    const r = analyzeFor(live(D.moods).filter(m => m.src === 'her'));
+    if (!r || r.empty) return '';
+    const pts = r.moodPoints || [];
+    let h = '<section class="card"><h2>' + T('chartT') + '</h2>';
+    if (!pts.length) return h + '<div class="small">' + T('chartEmpty') + '</div></section>';
+    const W = 320, H = 170, Lp = 26, R = 8, Tp = 10, B = 28, x0 = -14, x1 = 10;
+    const X = o => Lp + (o - x0) * (W - Lp - R) / (x1 - x0), Y = v => Tp + (5 - v) * (H - Tp - B) / 4;
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="' + esc(T('chartT')) + '">';
+    if (S.showGentle) s += '<rect x="' + X(-4.5) + '" y="' + Tp + '" width="' + (X(1.5) - X(-4.5)) + '" height="' + (H - Tp - B) + '" fill="var(--gentle-soft)"/>';
+    for (let v = 1; v <= 5; v++) s += '<line x1="' + Lp + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="' + (Lp - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="9" fill="var(--muted)">' + v + '</text>';
+    s += '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="' + Tp + '" y2="' + (H - B) + '" stroke="var(--period)" stroke-dasharray="3 3"/>';
+    [-14, -7, 0, 7].forEach(o => s += '<text x="' + X(o) + '" y="' + (H - B + 14) + '" text-anchor="middle" font-size="9" fill="var(--muted)">' + (o === 0 ? esc(T('day1')) : (o > 0 ? '+' : '') + o) + '</text>');
+    s += '<text x="' + ((Lp + W - R) / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="9" fill="var(--muted)">' + esc(T('chartAxis')) + '</text>';
+    const by = {};
+    pts.forEach(p => (by[p.off] = by[p.off] || []).push(p.mood));
+    const avg = Object.keys(by).map(Number).sort((a, b) => a - b).filter(o => by[o].length >= 2).map(o => X(o) + ',' + Y(by[o].reduce((a, b) => a + b, 0) / by[o].length));
+    if (avg.length >= 2) s += '<polyline points="' + avg.join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2" opacity=".8"/>';
+    pts.forEach(p => s += '<circle cx="' + X(p.off) + '" cy="' + Y(p.mood) + '" r="4" fill="' + (p.conflict ? 'var(--warn)' : 'var(--accent)') + '"/>');
+    h += s + '</svg>';
+    const c = r.moodCompare;
+    if (c && S.showGentle) h += '<div class="small" style="margin-top:8px">' + esc(T('chartCmp', { a: c.win, n: c.nWin, b: c.rest, m: c.nRest })) + (c.rest - c.win >= 0.7 ? ' ' + esc(T('chartDip')) : '') + '</div>';
+    else if (!c) h += '<div class="small" style="margin-top:8px">' + esc(T('chartCount', { n: r.moodCount })) + '</div>';
+    h += '<div class="small" style="margin-top:4px">' + T('chartOnly') + ' ' + T('chartDoc') + '</div>';
+    return h + '</section>';
+  }
+
+  const devWhen = ms => { const d = new Date(ms || 0); return nice(F(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const devName = x => TX[S.lang].defNames[x.name] || x.name || '';
+  function devicesHTML() {
+    const list = live(D.devices).slice().sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+    const mine = list.find(x => x.id === S.deviceId);
+    let h = '<div class="hr"></div><h2>' + T('devices') + '</h2><div class="small">' + T('devicesTxt') + '</div><div class="list">';
+    list.forEach(x => h += '<div class="item"><div style="flex:1"><div>' + esc(devName(x)) + (x.id === S.deviceId ? '<span class="small">' + esc(T('thisDev')) + '</span>' : '') + '</div><div class="small">' +
+      esc(TX[S.lang].kindsDev[x.kind] || x.kind || '') + (S.lang === 'ja' ? '・' : ' · ') + esc(T('firstUsed', { date: devWhen(x.firstSeen) })) + (S.lang === 'ja' ? '・' : ' · ') + esc(T('lastSeen', { when: devWhen(x.lastSeen) })) + '</div></div></div>');
+    if (!list.length) h += '<div class="small">' + T('devAfter') + '</div>';
+    h += '</div>';
+    if (mine) h += '<label class="f" for="sDev">' + T('devName') + '</label><input id="sDev" value="' + esc(devName(mine)) + '">';
+    return h;
+  }
+
   function settingsHTML() {
     let h = '<section class="card"><details id="set"' + (ui.setOpen ? ' open' : '') + '><summary>' + T('settings') + '</summary>';
     h += '<label class="f">' + T('lang') + '</label><div class="seg" id="lang"><button type="button" data-l="ja"' + (S.lang === 'ja' ? ' class="on"' : '') + '>日本語</button><button type="button" data-l="en"' + (S.lang === 'en' ? ' class="on"' : '') + '>English</button></div>';
@@ -313,6 +454,9 @@
     h += '<label class="f" for="sRepo">' + T('repo') + '</label><input id="sRepo" autocapitalize="off" autocorrect="off" value="' + esc(S.owner + '/' + S.repo) + '">';
     h += '<div class="row2"><button class="btn solid" id="sSave" type="button">' + T('save') + '</button><button class="btn" id="sSync" type="button">' + T('syncNow') + '</button></div>';
     h += '<div class="small" style="margin-top:8px">' + esc(S.lastSync ? T('lastSync', { t: new Date(S.lastSync).toLocaleString(S.lang === 'ja' ? 'ja-JP' : undefined) }) : T('never')) + '</div>';
+    h += '<label class="check"><input id="sGentle" type="checkbox"' + (S.showGentle ? ' checked' : '') + '> ' + T('showGentle') + '</label>';
+    h += '<label class="check"><input id="sChart" type="checkbox"' + (S.showChart ? ' checked' : '') + '> ' + T('showChart') + '</label>';
+    h += devicesHTML();
     h += '<div class="hr"></div><div class="small">' + T('hint') + '</div>';
     return h + '</details></section>';
   }
@@ -330,7 +474,7 @@
   function render() {
     keepNote();
     document.documentElement.lang = S.lang;
-    $('#main').innerHTML = S.token ? moodHTML() + periodHTML() + recentHTML() + settingsHTML() : setupHTML();
+    $('#main').innerHTML = S.token ? heroHTML() + moodHTML() + periodHTML() + bodyHTML() + chartHTML() + recentHTML() + settingsHTML() : setupHTML();
     setPill(pillKey, pillCls);
     bind();
   }
@@ -341,9 +485,14 @@
     on('sSave', 'click', () => {
       const r = ($('#sRepo').value || '').trim().split('/');
       S.token = ($('#sKey').value || '').trim(); S.owner = r[0] || ''; S.repo = r[1] || '';
-      ls.set(SKEY, S); toast(T('keySaved')); render(); sync(true);
+      const dv = document.getElementById('sDev'); const mine = live(D.devices).find(x => x.id === S.deviceId);
+      if (dv && mine && dv.value.trim() && dv.value.trim() !== devName(mine)) { mine.name = dv.value.trim(); mine.updated = now(); persist(); }
+      ls.set(SKEY, S); toast(T('keySaved')); render(); sync(true); loadLogic();
     });
     on('sSync', 'click', () => sync(true));
+    on('sGentle', 'change', e => { S.showGentle = e.target.checked; ls.set(SKEY, S); render(); });
+    on('sChart', 'change', e => { S.showChart = e.target.checked; ls.set(SKEY, S); render(); });
+    document.querySelectorAll('[data-start]').forEach(b => b.onclick = () => startPeriod(b.dataset.start));
     const set = document.getElementById('set'); if (set) set.ontoggle = () => { ui.setOpen = set.open; };
     document.querySelectorAll('#m5 button').forEach(b => b.onclick = () => { ui.mood = Number(b.dataset.v); ui.dirty = true; keepNote(); render(); });
     on('mNote', 'input', () => { ui.dirty = true; });
@@ -402,7 +551,9 @@
         if (g.status === 200) { const j = JSON.parse(g.body); sha = j.sha; remote = normalize(JSON.parse(b64dec(j.content))); }
         else if (g.status !== 404) throw new Error(g.status === 401 ? T('badKey') : g.status === 0 ? T('noNet') : T('err', { c: g.status }));
         const merged = merge(D, remote || {});
-        D = normalize(merged); persist();
+        D = normalize(merged);
+        touchDevice(D, S.deviceId, 'iphone', 'iPhone', now());
+        persist();
         if (remote && canon(remote) === canon(D)) break;
         const body = JSON.stringify({ message: 'Update data (iPhone)', content: b64enc(JSON.stringify(merge(D, {}), null, 1)), sha: sha || undefined });
         const p = await http('PUT', url, body);
@@ -425,6 +576,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ui.date !== today() && !ui.editing) loadDay(today()); sync(false); } });
   render();
   sync(false);
+  loadLogic();
 }
 </script>
 </body>
