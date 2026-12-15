@@ -19,6 +19,7 @@
     --bg: #121615; --card: #1c2221; --ink: #e6ecea; --muted: #93a19d; --line: #2c3533; --input: #161b1a;
     --accent: #4fb3a9; --accent-soft: #1f3634; --on-accent: #0f1413;
     --period: #d9808b; --period-soft: #3a2428; --warn: #e07a66; --warn-soft: #3b2320; --ok: #5cbf7f; --info-dot: #8ea3cc;
+    --extra: #e0a24a; --extra-soft: #3a2e1c;
     --gentle: #a993d6; --gentle-soft: #2a2540; --shadow: rgba(0,0,0,.35); --toast-bg: #e6ecea; --toast-ink: #121615;
   }
   @media (prefers-color-scheme: light) {
@@ -26,6 +27,7 @@
       --bg: #f5f3ef; --card: #ffffff; --ink: #23302e; --muted: #6b7774; --line: #e7e3dc; --input: #fbfaf8;
       --accent: #2f6f6a; --accent-soft: #e3efed; --on-accent: #ffffff;
       --period: #c4707b; --period-soft: #f6e3e5; --warn: #b5523f; --warn-soft: #f8e6e1; --ok: #3d8a5a; --info-dot: #6b7fa6;
+      --extra: #b8761c; --extra-soft: #fbeedb;
       --gentle: #7d64b8; --gentle-soft: #ece7f7; --shadow: rgba(0,0,0,.05); --toast-bg: #23302e; --toast-ink: #ffffff;
     }
   }
@@ -74,6 +76,10 @@
   .seg .on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--toast-bg); color: var(--toast-ink); padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; pointer-events: none; transition: .2s; max-width: 90vw; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
+  .seg3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+  .seg3 button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--input); font-size: 14px; }
+  .seg3 .on { background: var(--extra-soft); border-color: var(--extra); color: var(--extra); font-weight: 600; }
+  .confirm { position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 516px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
   .hr { height: 1px; background: var(--line); margin: 14px 0; }
 </style>
 </head>
@@ -98,6 +104,7 @@
       period: '生理', started: '生理が始まった', ended: '生理が終わった', unsure: '終わった日がはっきりしない',
       onDay: '生理中（{n}日目）', since: '{date}から', last: '前回の生理：{a}〜{b}', lastOpen: '{a}に開始（終了日未記録）', none: 'まだ記録がありません',
       inside: 'その日はすでに生理期間に含まれています', dup: '記録済みです', needStart: '先に生理の開始日を記録してください', tooLong: '開始日から15日以上経っています。新しい生理として記録してください。',
+      extraT: '予定外の出血', kinds: { spotting: '少量の出血', light: '軽い出血', heavy: '多い出血' }, extraNotePh: 'メモ（任意）', extraSave: '予定外の出血を保存', delQ: 'この記録を削除しますか？', yes: '削除する', no: 'やめる',
       startSaved: '生理開始日を保存しました', endSaved: '終了日を保存しました', recent: '最近の記録', moodWord: '気分',
       settings: '設定', lang: 'Language / 言語', syncNow: '今すぐ同期', lastSync: '最終同期：{t}', never: 'まだ同期していません', keySaved: '保存しました',
       off: '同期オフ', syncing: '同期中...', synced: '同期済み', failed: '同期失敗', failedMsg: '同期に失敗しました：{e}',
@@ -115,6 +122,7 @@
       period: 'Period', started: 'Period started', ended: 'Period ended', unsure: 'Not sure of the exact end day',
       onDay: 'On your period (day {n})', since: 'since {date}', last: 'Last period: {a} to {b}', lastOpen: 'Started {a} (no end date yet)', none: 'Nothing logged yet',
       inside: 'That day is already inside a logged period', dup: 'Already logged', needStart: 'Log the start of the period first', tooLong: 'That is more than 15 days after the start. Log a new period instead.',
+      extraT: 'Unexpected bleeding', kinds: { spotting: 'Spotting', light: 'Light bleeding', heavy: 'Heavy bleeding' }, extraNotePh: 'Optional note', extraSave: 'Save unexpected bleeding', delQ: 'Delete this entry?', yes: 'Delete', no: 'Keep',
       startSaved: 'Period start saved', endSaved: 'End date saved', recent: 'Recent', moodWord: 'Mood',
       settings: 'Settings', lang: 'Language / 言語', syncNow: 'Sync now', lastSync: 'Last synced {t}', never: 'Not synced yet', keySaved: 'Saved',
       off: 'Sync off', syncing: 'Syncing...', synced: 'Synced', failed: 'Sync failed', failedMsg: 'Sync failed: {e}',
@@ -199,6 +207,16 @@
     m.deleted = true; m.updated = now();
     changed(); toast(T('removed'));
   }
+  function addExtra(date, kind, note) {
+    D.extra.push({ id: newId(), date, kind, note: note || '', src: 'her', updated: now() });
+    changed(); toast(T('saved'));
+  }
+  function removeEntry(kind, id) {
+    const x = D[kind].find(i => i.id === id);
+    if (!x) return;
+    x.deleted = true; x.updated = now();
+    changed(); toast(T('removed'));
+  }
   function startPeriod(date) {
     const ps = live(D.periods);
     if (ps.some(p => p.start === date)) return toast(T('dup'));
@@ -217,7 +235,7 @@
   }
 
   // ---------- screen ----------
-  let ui = { date: today(), mood: 0, tags: [], trigs: [], editing: false, setOpen: false };
+  let ui = { kind: 'spotting', date: today(), mood: 0, tags: [], trigs: [], editing: false, setOpen: false };
   function loadDay(d) {
     const m = moodAt(d);
     ui.date = d; ui.mood = m ? Number(m.mood) : 0; ui.tags = m ? (m.tags || []).slice() : []; ui.trigs = m ? (m.triggers || []).slice() : [];
@@ -241,6 +259,10 @@
     h += '<label class="f" for="pDate">' + T('day') + '</label><input id="pDate" type="date" value="' + td + '" max="' + td + '">';
     h += '<div class="row2"><button class="btn p" id="pStart" type="button">' + T('started') + '</button><button class="btn p" id="pEnd" type="button">' + T('ended') + '</button></div>';
     h += '<label class="check"><input id="pUnsure" type="checkbox"> ' + T('unsure') + '</label>';
+    h += '<div class="hr"></div><h2>' + T('extraT') + '</h2>';
+    h += '<div class="seg3" id="xKind">' + Object.keys(TX[S.lang].kinds).map(k => '<button type="button" data-k="' + k + '"' + (ui.kind === k ? ' class="on"' : '') + '>' + esc(TX[S.lang].kinds[k]) + '</button>').join('') + '</div>';
+    h += '<input id="xNote" placeholder="' + esc(T('extraNotePh')) + '" style="margin-top:8px">';
+    h += '<button class="btn" id="xSave" type="button" style="margin-top:8px;color:var(--extra)">' + T('extraSave') + '</button>';
     return h + '</section>';
   }
 
@@ -271,12 +293,14 @@
     const items = [];
     live(D.moods).filter(m => m.src === 'her' && m.mood).forEach(m => items.push({ d: m.date, k: 'm', m }));
     live(D.periods).forEach(p => { items.push({ d: p.start, k: 's' }); if (p.end) items.push({ d: p.end, k: 'e', p }); });
+    live(D.extra).forEach(e => items.push({ d: e.date, k: 'x', e }));
     items.sort((a, b) => b.d.localeCompare(a.d));
     const top = items.slice(0, 10);
     if (!top.length) return '';
     let h = '<section class="card"><h2>' + T('recent') + '</h2><div class="list">';
     top.forEach(x => {
       if (x.k === 'm') h += '<div class="item"><span class="dot" style="background:' + col(x.m.mood) + '"></span><div style="flex:1"><div>' + esc(niceW(x.d)) + '：' + esc(TX[S.lang].moods[x.m.mood - 1]) + '</div>' + (x.m.note ? '<div class="small">' + esc(x.m.note) + '</div>' : '') + '</div><button class="x" type="button" data-edit="' + x.d + '" aria-label="' + T('change') + '">›</button></div>';
+      else if (x.k === 'x') h += '<div class="item"><span class="dot" style="background:var(--extra)"></span><div style="flex:1"><div>' + esc(niceW(x.d)) + '：' + esc(TX[S.lang].kinds[x.e.kind] || T('extraT')) + '</div>' + (x.e.note ? '<div class="small">' + esc(x.e.note) + '</div>' : '') + '</div><button class="x" type="button" data-del="' + x.e.id + '" aria-label="' + T('remove') + '">×</button></div>';
       else h += '<div class="item"><span class="dot" style="background:var(--period)"></span><div style="flex:1">' + esc(niceW(x.d)) + '：' + esc(x.k === 's' ? T('started') : T('ended') + (x.p.endSure === false ? T('notCertain') : '')) + '</div></div>';
     });
     return h + '</div></section>';
@@ -337,8 +361,20 @@
     on('mEdit', 'click', () => { ui.editing = true; ui.dirty = true; render(); });
     on('mOther', 'click', () => { ui.editing = true; ui.dirty = true; render(); const d = $('#mDate'); if (d) d.focus(); });
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { loadDay(b.dataset.edit); ui.editing = true; ui.dirty = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.querySelectorAll('#xKind button').forEach(b => b.onclick = () => { ui.kind = b.dataset.k; document.querySelectorAll('#xKind button').forEach(x => x.classList.toggle('on', x === b)); });
+    on('xSave', 'click', () => { addExtra($('#pDate').value || today(), ui.kind, ($('#xNote').value || '').trim()); });
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => askDelete(b.dataset.del));
     on('pStart', 'click', () => startPeriod($('#pDate').value || today()));
     on('pEnd', 'click', () => endPeriod($('#pDate').value || today(), !$('#pUnsure').checked));
+  }
+  function askDelete(id) {
+    const bar = document.createElement('div');
+    bar.className = 'confirm';
+    bar.innerHTML = '<div>' + esc(T('delQ')) + '</div><div class="row2"><button class="btn danger" type="button">' + esc(T('yes')) + '</button><button class="btn" type="button">' + esc(T('no')) + '</button></div>';
+    document.body.appendChild(bar);
+    const [y, n] = bar.querySelectorAll('button');
+    y.onclick = () => { bar.remove(); removeEntry('extra', id); };
+    n.onclick = () => bar.remove();
   }
   function keepNote() { const n = $('#mNote'); if (n) ui.note = n.value; }
 
